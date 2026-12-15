@@ -78,15 +78,25 @@ jobs:
 
       - name: Build frontend image
         run: docker build -t cloud-native-frontend:ci ./frontend
+     
       - name: Scan backend image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: cloud-native-backend:ci
-          format: table
+          format: json
+          output: trivy-backend.json
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-backend-report
+          path: trivy-backend.json
+          if-no-files-found: warn
 
       - name: Scan frontend image
         uses: aquasecurity/trivy-action@v0.36.0
