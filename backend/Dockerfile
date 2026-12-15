@@ -22,6 +22,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY --from=builder /install /usr/local
+RUN rm -rf /usr/local/lib/python3.13/site-packages/pip* \
+           /usr/local/bin/pip*
 COPY app/ ./app/
 
 RUN useradd --create-home --uid 1001 appuser \
